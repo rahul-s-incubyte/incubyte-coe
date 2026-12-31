@@ -60,15 +60,21 @@ class GildedRose(object):
         if item.name != SULFURAS:
             item.sell_in -= 1
 
+    def _reset_quality(self, item):
+        item.quality = item.quality - item.quality
     def _apply_expiry_rules(self,item):
         if item.sell_in < EXPIRY_THRESHOLD:
-            if item.name != AGED_BRIE:
-                if item.name != BACKSTAGE_PASS:
-                    self._decrease_quality(item)
-                else:
-                    item.quality = item.quality - item.quality
-            else:
-                self._increase_quality(item)
+            expiry_handlers = {
+            AGED_BRIE: self._increase_quality,
+            BACKSTAGE_PASS: self._reset_quality
+            }
+
+            handler = expiry_handlers.get(
+                item.name,
+                self._decrease_quality
+            )
+
+            handler(item)
 
 class Item:
     def __init__(self, name, sell_in, quality):
