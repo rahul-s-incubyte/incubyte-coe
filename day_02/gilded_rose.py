@@ -26,6 +26,16 @@ class GildedRose(object):
             if item.name != SULFURAS:
                 item.quality -= 1
 
+    def _update_backstage_quality(self, item):
+        if item.quality < MAX_QUALITY:
+            self._increase_quality(item)
+
+            if item.sell_in < DOUBLE_INCREASE_THRESHOLD:
+                self._increase_quality(item)
+
+            if item.sell_in < TRIPLE_INCREASE_THRESHOLD:
+                self._increase_quality(item)
+
     def update_quality(self):
         for item in self.items:
             self._update_daily_quality(item)
@@ -34,18 +44,17 @@ class GildedRose(object):
 
 
     def _update_daily_quality(self, item):
-        if item.name != AGED_BRIE and item.name != BACKSTAGE_PASS:
-            self._decrease_quality(item)
-        else:
-            if item.quality < MAX_QUALITY:
-                self._increase_quality(item)
-        
-                if item.name == BACKSTAGE_PASS:
-                    if item.sell_in < DOUBLE_INCREASE_THRESHOLD:
-                        self._increase_quality(item)
-            
-                    if item.sell_in < TRIPLE_INCREASE_THRESHOLD:
-                        self._increase_quality(item)
+        quality_handlers = {
+            AGED_BRIE: self._increase_quality,
+            BACKSTAGE_PASS: self._update_backstage_quality
+        }
+
+        handler = quality_handlers.get(  # if found aged brie , backstage brie ---> increase quality ---> 
+            item.name,
+            self._decrease_quality  # if not found ---> sulfras or normal quality ---> call decrease quality
+        ) # ---> decrease for normal , if sulfras then skip
+
+        handler(item)
 
     def _update_sell_in(self, item):
         if item.name != SULFURAS:
