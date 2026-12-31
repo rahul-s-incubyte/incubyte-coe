@@ -61,7 +61,7 @@ class GildedRose(object):
             item.sell_in -= 1
 
     def _reset_quality(self, item):
-        item.quality = item.quality - item.quality
+        item.quality = MIN_QUALITY
     def _apply_expiry_rules(self,item):
         if item.sell_in < EXPIRY_THRESHOLD:
             expiry_handlers = {
