@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 AGED_BRIE = "Aged Brie"
 BACKSTAGE_PASS = "Backstage passes to a TAFKAL80ETC concert"
 SULFURAS = "Sulfuras, Hand of Ragnaros"
@@ -12,8 +10,7 @@ TRIPLE_INCREASE_THRESHOLD = 6
 EXPIRY_THRESHOLD = 0
 
 
-class GildedRose(object):
-
+class GildedRose:
     def __init__(self, items):
         self.items = items
 
@@ -22,9 +19,8 @@ class GildedRose(object):
             item.quality += 1
 
     def _decrease_quality(self, item):
-        if item.quality > MIN_QUALITY:
-            if item.name != SULFURAS:
-                item.quality -= 1
+        if item.quality > MIN_QUALITY and item.name != SULFURAS:
+            item.quality -= 1
 
     def _update_backstage_quality(self, item):
         if item.quality < MAX_QUALITY:
@@ -42,17 +38,16 @@ class GildedRose(object):
             self._update_sell_in(item)
             self._apply_expiry_rules(item)
 
-
     def _update_daily_quality(self, item):
         quality_handlers = {
             AGED_BRIE: self._increase_quality,
-            BACKSTAGE_PASS: self._update_backstage_quality
+            BACKSTAGE_PASS: self._update_backstage_quality,
         }
 
-        handler = quality_handlers.get(  # if found aged brie , backstage brie ---> increase quality ---> 
+        handler = quality_handlers.get(  # if found aged brie , backstage brie ---> increase quality --->
             item.name,
-            self._decrease_quality  # if not found ---> sulfras or normal quality ---> call decrease quality
-        ) # ---> decrease for normal , if sulfras then skip
+            self._decrease_quality,  # if not found ---> sulfras or normal quality ---> call decrease quality
+        )  # ---> decrease for normal , if sulfras then skip
 
         handler(item)
 
@@ -62,19 +57,18 @@ class GildedRose(object):
 
     def _reset_quality(self, item):
         item.quality = MIN_QUALITY
-    def _apply_expiry_rules(self,item):
+
+    def _apply_expiry_rules(self, item):
         if item.sell_in < EXPIRY_THRESHOLD:
             expiry_handlers = {
-            AGED_BRIE: self._increase_quality,
-            BACKSTAGE_PASS: self._reset_quality
+                AGED_BRIE: self._increase_quality,
+                BACKSTAGE_PASS: self._reset_quality,
             }
 
-            handler = expiry_handlers.get(
-                item.name,
-                self._decrease_quality
-            )
+            handler = expiry_handlers.get(item.name, self._decrease_quality)
 
             handler(item)
+
 
 class Item:
     def __init__(self, name, sell_in, quality):

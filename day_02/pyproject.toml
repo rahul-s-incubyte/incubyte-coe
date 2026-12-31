@@ -25,3 +25,6 @@ source = ["gilded_rose"]
 [tool.coverage.report]
 show_missing = true
 skip_empty = true
+
+[tool.ruff.lint.per-file-ignores]
+"gilded_rose.py" = ["UP031"]
