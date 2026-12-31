@@ -21,37 +21,45 @@ class GildedRose(object):
         if item.quality < MAX_QUALITY:
             item.quality += 1
 
+    def _decrease_quality(self, item):
+        if item.quality > MIN_QUALITY:
+            if item.name != SULFURAS:
+                item.quality -= 1
+
     def update_quality(self):
         for item in self.items:
-            if item.name != AGED_BRIE and item.name != BACKSTAGE_PASS:
-                if item.quality > MIN_QUALITY:
-                    if item.name != SULFURAS:
-                        item.quality = item.quality - 1
-            else:
-                if item.quality < MAX_QUALITY:
-                    self._increase_quality(item)
+            self._update_daily_quality(item)
+            self._update_sell_in(item)
+            self._apply_expiry_rules(item)
 
-                    if item.name == BACKSTAGE_PASS:
-                        if item.sell_in < DOUBLE_INCREASE_THRESHOLD:
-                            self._increase_quality(item)
 
-                        if item.sell_in < TRIPLE_INCREASE_THRESHOLD:
-                            self._increase_quality(item)
+    def _update_daily_quality(self, item):
+        if item.name != AGED_BRIE and item.name != BACKSTAGE_PASS:
+            self._decrease_quality(item)
+        else:
+            if item.quality < MAX_QUALITY:
+                self._increase_quality(item)
+        
+                if item.name == BACKSTAGE_PASS:
+                    if item.sell_in < DOUBLE_INCREASE_THRESHOLD:
+                        self._increase_quality(item)
+            
+                    if item.sell_in < TRIPLE_INCREASE_THRESHOLD:
+                        self._increase_quality(item)
 
-            if item.name != SULFURAS:
-                item.sell_in = item.sell_in - 1
+    def _update_sell_in(self, item):
+        if item.name != SULFURAS:
+            item.sell_in -= 1
 
-            if item.sell_in < EXPIRY_THRESHOLD:
-                if item.name != AGED_BRIE:
-                    if item.name != BACKSTAGE_PASS:
-                        if item.quality > MIN_QUALITY:
-                            if item.name != SULFURAS:
-                                item.quality = item.quality - 1
-                    else:
-                        item.quality = item.quality - item.quality
+    def _apply_expiry_rules(self,item):
+        if item.sell_in < EXPIRY_THRESHOLD:
+            if item.name != AGED_BRIE:
+                if item.name != BACKSTAGE_PASS:
+                    self._decrease_quality(item)
                 else:
-                    self._increase_quality(item)
-
+                    item.quality = item.quality - item.quality
+            else:
+                self._increase_quality(item)
 
 class Item:
     def __init__(self, name, sell_in, quality):
